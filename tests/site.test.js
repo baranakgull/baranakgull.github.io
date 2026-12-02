@@ -25,6 +25,28 @@ describe('açılış bilgileri', () => {
   });
 });
 
+describe('müsaitlik bilgisi', () => {
+  it('"Yeni projelere açık / uzaktan çalışma" ögesi yok (TR ve EN)', async () => {
+    const { DICT } = await import('../js/i18n.js');
+    expect(doc.querySelector('.hero-meta').textContent).not.toMatch(/açık|uzaktan/i);
+    expect(doc.querySelector('.hero-meta .dot')).toBeNull();
+    expect(Object.values(DICT.en).join(' ')).not.toMatch(/Available for new projects|remote/i);
+  });
+});
+
+describe('iletişim bölümü', () => {
+  it('kanallar durur: e-posta, LinkedIn, GitHub', () => {
+    const hrefs = [...doc.querySelectorAll('#contact .channels a')].map(a => a.getAttribute('href'));
+    expect(hrefs).toEqual(['mailto:hbaranakgul@gmail.com', 'https://www.linkedin.com/in/hbaran-akgul', 'https://github.com/baranakgull']);
+  });
+
+  it('iş teklifi dili yok ("çalışalım", yanıt süresi vb.), TR ve EN', async () => {
+    const { DICT } = await import('../js/i18n.js');
+    const texts = [DICT.tr['contact.h'], DICT.tr['contact.lead'], DICT.en['contact.h'], DICT.en['contact.lead']].join(' ');
+    expect(texts).not.toMatch(/çalışalım|work together|ihtiyaç|iş günü|business day|get in touch about/i);
+  });
+});
+
 describe('alt bilgi', () => {
   it('"Three.js ile ..." yazısı yok', () => {
     expect(doc.querySelector('footer').textContent).not.toMatch(/Three\.js/);
