@@ -25,6 +25,12 @@ describe('açılış bilgileri', () => {
   });
 });
 
+describe('alt bilgi', () => {
+  it('"Three.js ile ..." yazısı yok', () => {
+    expect(doc.querySelector('footer').textContent).not.toMatch(/Three\.js/);
+  });
+});
+
 describe('teknoloji şeridi', () => {
   it('TypeScript içermez', () => {
     const items = [...doc.querySelectorAll('.marquee .track span')].map(s => s.textContent);

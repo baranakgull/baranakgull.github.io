@@ -67,7 +67,6 @@ export const DICT = {
     "contact.h": "Birlikte çalışalım.",
     "contact.lead": "Yapay zekâ ajanı, süreç otomasyonu veya güvenlik değerlendirmesi ihtiyaçlarınız için iletişime geçebilirsiniz. Mesajlarınıza iki iş günü içinde yanıt veriyorum.",
     "contact.email": "E-posta",
-    "footer.made": "Three.js ile geliştirildi",
     "footer.kvkk": "KVKK aydınlatma metni",
     "footer.cookies": "Çerez politikası",
     "boot.aria": "Sayfa yükleniyor",
@@ -144,7 +143,6 @@ export const DICT = {
     "contact.h": "Let's work together.",
     "contact.lead": "Get in touch about AI agents, process automation or a security assessment. I reply to messages within two business days.",
     "contact.email": "Email",
-    "footer.made": "Built with Three.js",
     "footer.kvkk": "Privacy notice (KVKK)",
     "footer.cookies": "Cookie policy",
     "boot.aria": "Loading page",
@@ -182,4 +180,12 @@ export function showLangBlocks(doc, lang) {
   doc.documentElement.lang = lang;
   doc.querySelectorAll('body [lang]').forEach(el => { el.hidden = el.lang !== lang; });
   doc.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+}
+
+// localStorage gizli modda veya kapalıyken hata atabilir: dil seçimi yine çalışsın
+export function readSavedLang(storage) {
+  try { return storage?.getItem('lang') ?? null; } catch { return null; }
+}
+export function saveLang(storage, lang) {
+  try { storage?.setItem('lang', lang); } catch { /* kaydedilemedi; dil yine de uygulanır */ }
 }
