@@ -43,7 +43,7 @@ describe('metin kodla tutarlı', () => {
   });
 
   it('localStorage yalnız politikada anılan "lang" anahtarını kullanır', () => {
-    const keys = [...scripts.matchAll(/localStorage\.setItem\(\s*['"]([^'"]+)/g)].map(m => m[1]);
+    const keys = [...scripts.matchAll(/\.setItem\(\s*['"]([^'"]+)/g)].map(m => m[1]);
     expect(new Set(keys)).toEqual(new Set(['lang']));
     expect(text('cerez', 'tr')).toContain('lang');
   });

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fFSBrOojOvhb2UxteIeg9rUSUJ3r76Rr7Wo7Ok8vQWs='; style-src 'self' 'sha256-8fWxxhYCs3Ts3BrU3ABT3zif3ehhmfbKvxohrTBKynI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>KVKK ve çerez politikası — Baran Akgül</title>
 <meta name="robots" content="noindex">
 <style>
@@ -177,11 +178,11 @@
 </main>
 
 <script type="module">
-import { pickLang, showLangBlocks } from './js/i18n.js';
-let lang = pickLang(localStorage.getItem('lang'), navigator.languages || []);
+import { pickLang, showLangBlocks, readSavedLang, saveLang } from './js/i18n.js';
+let lang = pickLang(readSavedLang(globalThis.localStorage), navigator.languages || []);
 showLangBlocks(document, lang);
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
-  lang = b.dataset.lang; localStorage.setItem('lang', lang); showLangBlocks(document, lang);
+  lang = b.dataset.lang; saveLang(globalThis.localStorage, lang); showLangBlocks(document, lang);
 }));
 </script>
 </body>

@@ -66,6 +66,7 @@ Mobilde çekirdek küçülür ve ekranın üstüne taşınır, böylece metnin �
 │   └── logic.js        DOM'dan bağımsız hesaplar: şifre çözme, kaydırma yüzdesi, açılış sayacı
 ├── tests/              Vitest testleri (aşağıda)
 ├── scripts/vendor.mjs  Three.js ve fontları node_modules'tan vendor/ altına kopyalar
+├── scripts/csp.mjs     Satır içi betik ve stillerin hash'leriyle CSP meta etiketini yazar
 ├── vendor/             Siteyle birlikte sunulan Three.js ve font dosyaları (üretilir, elle düzenlenmez)
 ├── .github/            CI ve Dependabot ayarları
 └── .nojekyll           GitHub Pages'in dosyaları Jekyll ile işlemesini kapatır
@@ -109,6 +110,7 @@ Proje test önce (TDD) geliştirildi. Testler yalnız fonksiyonları değil, sit
 | `tests/logic.test.js` | Şifre çözme efekti, HUD yüzde sayacı (sıfıra bölme ve sınır dışı değerler dahil), açılış sayacı |
 | `tests/i18n.test.js` | Sayfadaki her metnin TR ve EN karşılığı var; HTML'deki Türkçe metin sözlükle birebir aynı; dil seçimi kuralları; EN'den TR'ye dönünce sayfa birebir eski hâline gelir |
 | `tests/site.test.js` | Teknoloji şeridi düz ve hep akar; "Projeler" adı; açılış bilgilerinde üniversite adı yok |
+| `tests/security.test.js` | Her sayfada CSP var, `unsafe-inline`/`unsafe-eval` yok, her satır içi betik ve stil hash ile izinli; `innerHTML`, `eval`, `document.write` kullanılmaz; yeni sekme bağlantıları `noopener`; `localStorage` engelliyse (gizli mod) site çökmez |
 | `tests/legal.test.js` | KVKK metninin zorunlu başlıkları; site çerez yazmaz; `localStorage` yalnız `lang` anahtarını kullanır; ana sayfa ve yasal sayfa hiçbir dış sunucudan dosya yüklemez; yüklenen her yerel dosya diskte var; fontlar Türkçe karakterleri kapsar |
 
 Son gruptaki testler bilinçli olarak katıdır. Siteye çerez, yeni bir `localStorage` anahtarı ya da bir CDN/analitik betiği eklenirse test kırmızıya döner. Böyle bir değişiklikte önce `legal.html` metnini güncelle, sonra testi.
@@ -136,6 +138,7 @@ Yeni bir metin eklerken HTML öğesine `data-i18n="yeni.anahtar"` ver ve anahtar
 
 - **Dış istek yok.** Yazı tipleri ve Three.js `vendor/` klasöründen gelir. Ziyaretçinin IP adresi yalnız barındırıcıya (GitHub Pages) ulaşır.
 - **Çerez yok.** Tarayıcıda saklanan tek şey dil tercihidir: `localStorage` içinde `lang` (`tr` veya `en`). Sunucuya gönderilmez.
+- **İçerik Güvenlik Politikası (CSP).** Her sayfada yalnız kendi alan adından ve hash'i bilinen satır içi betiklerden kod çalışır; enjekte edilen bir betik tarayıcıda engellenir. Satır içi bir `<script>` veya `<style>` değiştirince `npm run csp` çalıştır.
 - **Analitik ve takip yok.** Bu yüzden çerez onay penceresine gerek yoktur.
 - Ayrıntılar: [KVKK aydınlatma metni](https://baranakgull.github.io/legal.html#kvkk) ve [çerez politikası](https://baranakgull.github.io/legal.html#cerez).
 
