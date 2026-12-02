@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baran Akgül — AI, otomasyon ve siber güvenlik</title>
+<meta name="description" content="AI engineer. Akıllı ajanlar, iş akışı otomasyonu ve güvenli sistemler kuruyorum.">
+<link rel="stylesheet" href="./vendor/fonts/fonts.css">
+<style>
+  :root{
+    --ember:#FF8A3D;      /* kor turuncu */
+    --deep:#07070A;
+    --glacier:#F2F2F2;    /* metin */
+    --mist:#8A8A94;       /* ikincil metin */
+    --accent:#FF3B3B;      /* alarm kırmızısı, ana vurgu */
+    --line:rgba(242,242,242,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--deep);color:var(--glacier);font:400 1.0625rem/1.6 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  canvas#stage{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(7,7,10,.85) 100%)}
+  main{position:relative;z-index:2}
+
+  header.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:1.4rem clamp(1.25rem,4vw,3rem)}
+  .mark{font:600 1.05rem "Bricolage Grotesque";letter-spacing:-.01em;color:var(--glacier);text-decoration:none}
+  .lang{display:flex;gap:.2rem;margin-left:1.6rem;border:1px solid var(--line);border-radius:99px;padding:.2rem}
+  .lang button{font:500 .8rem "Instrument Sans";color:var(--mist);background:none;border:0;border-radius:99px;padding:.35rem .7rem;cursor:pointer;transition:color .2s,background .2s}
+  .lang button[aria-pressed="true"]{color:var(--deep);background:var(--glacier)}
+  .lang button:hover{color:var(--glacier)}
+  .lang button[aria-pressed="true"]:hover{color:var(--deep)}
+  header.bar nav{margin-left:auto}
+  nav a{color:var(--mist);text-decoration:none;margin-left:1.6rem;font-size:.95rem;transition:color .2s}
+  nav a:hover,nav a:focus-visible{color:var(--glacier)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+
+  section{min-height:100vh;display:flex;align-items:center;padding:8rem clamp(1.25rem,6vw,6rem)}
+  .hero{align-items:flex-end;padding-bottom:12vh;position:relative}
+  h1{font:300 clamp(3.2rem,10.5vw,10rem)/.86 "Bricolage Grotesque";font-variation-settings:"opsz" 96;letter-spacing:-.045em}
+  h1 .w{display:block;overflow:hidden}
+  h1 .w span{display:inline-block;transform:translateY(110%);animation:rise 1.4s .7s cubic-bezier(.16,1,.3,1) forwards}
+  h1 .w:nth-child(2) span{animation-delay:.82s;font-weight:700}
+  h1 .w:nth-child(3) span{animation-delay:.94s}
+  @keyframes rise{to{transform:none}}
+  .hero p{max-width:34ch;color:var(--mist);margin-top:2rem;font-size:1.15rem;opacity:0;animation:fade 1.2s .9s forwards}
+  @keyframes fade{to{opacity:1}}
+  .scroll-cue{position:absolute;right:clamp(1.25rem,6vw,6rem);bottom:12vh;color:var(--mist);font-size:.9rem;writing-mode:vertical-rl;opacity:0;animation:fade 1s 1.6s forwards}
+
+  .chapter{justify-content:flex-start}
+  .chapter.right{justify-content:flex-end;padding-right:clamp(1.25rem,13vw,13rem)} /* raya yer */
+  .panel{max-width:30rem}
+  .kicker{color:var(--accent);font-size:.95rem;font-weight:500;margin-bottom:1rem}
+  h2{font:400 clamp(2.4rem,5.4vw,4.6rem)/.95 "Bricolage Grotesque";letter-spacing:-.035em;margin-bottom:1.5rem}
+  .panel p{color:var(--mist);max-width:42ch}
+  .panel ul{list-style:none;margin-top:2rem;border-top:1px solid var(--line)}
+  .panel li{padding:.85rem 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:1.5rem}
+  .panel li b{font-weight:500;color:var(--glacier)}
+  .panel li span{color:var(--mist);text-align:right}
+
+  .work{display:block;padding-top:10rem;background:linear-gradient(to bottom,transparent,rgba(7,7,10,.92) 18%)}
+  .work h2{max-width:14ch}
+  .projects{margin-top:4rem;display:grid;gap:0}
+  .proj{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:2rem;align-items:baseline;padding:2.2rem 0;border-top:1px solid var(--line);text-decoration:none;color:inherit;position:relative}
+  .proj:last-child{border-bottom:1px solid var(--line)}
+  .proj h3{font:500 clamp(1.5rem,2.6vw,2.2rem)/1.05 "Bricolage Grotesque";letter-spacing:-.02em;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+  .proj p{color:var(--mist);max-width:52ch}
+  .proj .tag{color:var(--mist);font-size:.9rem;white-space:nowrap}
+  .proj:hover h3,.proj:focus-visible h3{transform:translateX(.6rem);color:var(--accent)}
+
+  .contact{display:block;text-align:left;background:rgba(7,7,10,.92);padding-bottom:4rem;min-height:auto}
+  .contact h2{font-size:clamp(3rem,9vw,8rem);font-weight:300;max-width:12ch}
+  .contact-lead{color:var(--mist);max-width:44ch;margin-top:1.5rem;font-size:1.15rem}
+  .channels{list-style:none;margin-top:3.5rem;border-top:1px solid var(--line)}
+  .channels a{display:grid;grid-template-columns:2rem 9rem 1fr;align-items:center;gap:1.5rem;padding:1.6rem 0;border-bottom:1px solid var(--line);color:var(--glacier);text-decoration:none;position:relative;overflow:hidden}
+  .channels a::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,59,59,.14),transparent 70%);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+  .channels a:hover::before,.channels a:focus-visible::before{transform:scaleX(1)}
+  .channels svg{width:1.4rem;height:1.4rem;color:var(--accent)}
+  .ch-name{color:var(--mist)}
+  .ch-val{font:400 clamp(1.3rem,3.2vw,2.6rem)/1 "Bricolage Grotesque";letter-spacing:-.02em;transition:transform .6s cubic-bezier(.16,1,.3,1);overflow-wrap:anywhere}
+  .channels a:hover .ch-val,.channels a:focus-visible .ch-val{transform:translateX(.8rem)}
+
+  /* sinematik açılış: letterbox barları ayrılır */
+  .letterbox{position:fixed;left:0;right:0;height:50vh;background:#000;z-index:20;pointer-events:none;transition:transform 1.6s cubic-bezier(.77,0,.18,1)}
+  .letterbox.top{top:0}.letterbox.bot{bottom:0}
+  body.ready .letterbox.top{transform:translateY(-100%)}
+  body.ready .letterbox.bot{transform:translateY(100%)}
+  .hero-meta{display:flex;gap:2.5rem;flex-wrap:wrap;margin-top:2.5rem;color:var(--mist);font-size:.95rem;opacity:0;animation:fade 1.2s 1.2s forwards}
+  .hero-meta b{display:block;color:var(--glacier);font-weight:500}
+  .dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);margin-right:.5rem;box-shadow:0 0 12px var(--accent);animation:pulse 2.4s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  /* bölüm rayı: hangi bölümdesin */
+  .rail{position:fixed;right:clamp(1rem,2.5vw,2rem);top:50%;transform:translateY(-50%);z-index:4;list-style:none;display:flex;flex-direction:column;gap:1.1rem}
+  .rail a{display:flex;align-items:center;justify-content:flex-end;gap:.8rem;color:var(--mist);text-decoration:none;font-size:.8rem}
+  .rail a span{opacity:0;transform:translateX(6px);transition:.4s}
+  .rail a i{width:1.4rem;height:1px;background:currentColor;transition:width .5s cubic-bezier(.16,1,.3,1),background .3s}
+  .rail a:hover span,.rail a.active span{opacity:1;transform:none}
+  .rail a.active{color:var(--glacier)}
+  .rail a.active i{width:3rem;background:var(--accent)}
+  .legal-links{display:flex;gap:1.5rem}
+  .legal-links a{color:var(--mist);text-underline-offset:3px}
+  .legal-links a:hover{color:var(--glacier)}
+  footer{margin-top:8rem;color:var(--mist);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+  /* teknoloji şeridi: iki sıra, ters yönlerde */
+  .marquee{position:relative;padding:2.5rem 0;border-block:1px solid var(--line);background:rgba(7,7,10,.55);backdrop-filter:blur(4px);overflow:hidden;
+    mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .track{display:flex;width:max-content;animation:slide 38s linear infinite}
+  .track.rev{animation-direction:reverse;animation-duration:46s;margin-top:.6rem}
+  .track span{font:500 clamp(1.8rem,4.4vw,3.6rem)/1.1 "Bricolage Grotesque";letter-spacing:-.03em;white-space:nowrap;display:flex;align-items:center}
+  .track span::after{content:"";width:.32em;height:.32em;margin:0 .9em;background:var(--accent);transform:rotate(45deg);box-shadow:0 0 18px var(--accent)}
+  .track.rev span{color:transparent;-webkit-text-stroke:1px rgba(242,242,242,.45);font-weight:700}
+  .track.rev span::after{background:var(--ember);box-shadow:0 0 18px var(--ember)}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* HUD: vizör köşeleri, saat, ilerleme */
+  .hud{position:fixed;inset:clamp(.8rem,1.6vw,1.4rem);z-index:3;pointer-events:none}
+  .hud i{position:absolute;width:22px;height:22px;border:0 solid rgba(242,242,242,.4)}
+  .hud i:nth-child(1){top:0;left:0;border-top-width:1px;border-left-width:1px}
+  .hud i:nth-child(2){top:0;right:0;border-top-width:1px;border-right-width:1px}
+  .hud i:nth-child(3){bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+  .hud i:nth-child(4){bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+  .hud-info{position:absolute;bottom:.2rem;left:2.2rem;right:2.2rem;display:flex;justify-content:space-between;font-size:.78rem;color:var(--mist);font-variant-numeric:tabular-nums}
+  .rec{color:var(--glacier)}
+  .rec::before{content:"";display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--accent);margin-right:.5rem;vertical-align:.05rem;animation:pulse 1.6s infinite}
+  .progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),var(--ember));z-index:6;box-shadow:0 0 12px var(--accent)}
+
+  /* imleç: yalnız fareli cihazlarda */
+  .cursor{position:fixed;top:0;left:0;z-index:30;pointer-events:none;width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(242,242,242,.5);border-radius:50%;transition:width .3s,height .3s,margin .3s,background .3s,border-color .3s;display:none}
+  .cursor.big{width:72px;height:72px;margin:-36px 0 0 -36px;background:rgba(255,59,59,.12);border-color:var(--accent)}
+  @media (hover:hover) and (pointer:fine){.cursor{display:block}}
+
+  /* açılış: sistem başlatma ekranı */
+  .boot{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(1.5rem,5vw,4rem);transition:opacity .8s,visibility .8s}
+  .boot.done{opacity:0;visibility:hidden}
+  .boot ol{list-style:none;color:var(--mist);font-size:.95rem;line-height:1.9}
+  .boot li{opacity:0;animation:fade .3s forwards}
+  .boot li::before{content:"[ ok ]";color:var(--accent);margin-right:1rem}
+  .boot li:nth-child(1){animation-delay:.15s}.boot li:nth-child(2){animation-delay:.5s}.boot li:nth-child(3){animation-delay:.85s}.boot li:nth-child(4){animation-delay:1.2s}
+  .boot-count{display:flex;justify-content:space-between;align-items:flex-end;margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}
+  .boot-count b{font:300 clamp(4rem,14vw,11rem)/.8 "Bricolage Grotesque";letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  .boot-count span{color:var(--mist)}
+  .boot-bar{height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0);margin-top:1rem;box-shadow:0 0 14px var(--accent)}
+
+  body:not(.ready) .hero *{animation-play-state:paused} /* açılış boot bitince oynasın */
+  .magnetic{display:inline-block;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity 1s,transform 1s cubic-bezier(.16,1,.3,1)}
+  .reveal.on{opacity:1;transform:none}
+
+  @media (max-width:760px){
+    nav{display:none}
+    .lang{margin-left:auto}
+    header.bar{background:linear-gradient(#07070A 70%,transparent)}
+    .hero p,.hero-meta{text-shadow:0 1px 12px #000,0 0 2px #000}
+    .chapter.right{justify-content:flex-start}
+    .panel{background:rgba(7,7,10,.6);backdrop-filter:blur(6px);padding:1.5rem;border-radius:6px}
+    .proj{grid-template-columns:1fr;gap:.6rem}
+    .scroll-cue,.rail{display:none}
+    .channels a{grid-template-columns:1.6rem 1fr;gap:.4rem 1rem}
+    .ch-val{grid-column:2}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none}
+    .track{animation:none}
+    .cursor{display:none!important}
+  }
+  @media (max-width:760px){ .hud-info{display:none} }
+</style>
+</head>
+<body>
+<div class="boot" role="status" aria-label="Sayfa yükleniyor" data-i18n-aria="boot.aria">
+  <ol>
+    <li data-i18n="boot.1">Sinir ağı yükleniyor</li>
+    <li data-i18n="boot.2">Otomasyon hatları bağlanıyor</li>
+    <li data-i18n="boot.3">Kalkan protokolleri devrede</li>
+    <li data-i18n="boot.4">Kimlik doğrulandı: Baran Akgül</li>
+  </ol>
+  <div class="boot-count"><b id="bootNum">000</b><span data-i18n="boot.status">Sistem başlatılıyor</span></div>
+  <div class="boot-bar" id="bootBar"></div>
+</div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div class="letterbox top"></div><div class="letterbox bot"></div>
+<div class="progress"></div>
+<div class="cursor" aria-hidden="true"></div>
+<div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i>
+  <div class="hud-info"><span class="rec" data-i18n="hud.live">Canlı</span><span id="clock">İstanbul --:--</span><span id="pct">000%</span></div>
+</div>
+<ol class="rail" aria-label="Bölümler" data-i18n-aria="rail.aria">
+  <li><a href="#ai"><span data-i18n="rail.ai">Yapay zekâ</span><i></i></a></li>
+  <li><a href="#automation"><span data-i18n="rail.auto">Otomasyon</span><i></i></a></li>
+  <li><a href="#security"><span data-i18n="rail.sec">Siber güvenlik</span><i></i></a></li>
+  <li><a href="#work"><span data-i18n="rail.work">Projeler</span><i></i></a></li>
+  <li><a href="#contact"><span data-i18n="rail.contact">İletişim</span><i></i></a></li>
+</ol>
+
+<header class="bar">
+  <a class="mark magnetic" href="#top">Baran Akgül</a>
+  <nav aria-label="Ana menü" data-i18n-aria="nav.aria">
+    <a class="magnetic" href="#ai">AI</a><a class="magnetic" href="#automation" data-i18n="nav.auto">Otomasyon</a><a class="magnetic" href="#security" data-i18n="nav.sec">Güvenlik</a><a class="magnetic" href="#work" data-i18n="nav.work">Projeler</a><a class="magnetic" href="#contact" data-i18n="nav.contact">İletişim</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Dil seçimi" data-i18n-aria="lang.aria"><button type="button" data-lang="tr" aria-pressed="true">TR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+</header>
+
+<main id="top">
+  <section class="hero" data-scene="0">
+    <div>
+      <h1><span class="w"><span data-i18n="hero.l1">Düşünen,</span></span><span class="w"><span data-i18n="hero.l2">çalışan,</span></span><span class="w"><span data-i18n="hero.l3">korunan sistemler.</span></span></h1>
+      <p data-i18n="hero.lead">AI engineer. Akıllı ajanlar kuruyorum, tekrarlayan işi otomasyona devrediyorum ve hepsini saldırıya dayanıklı tasarlıyorum.</p>
+      <div class="hero-meta">
+        <span><b data-i18n="hero.m1t">AI engineer</b><span data-i18n="hero.m1">Ajanlar ve otomasyon</span></span>
+        <span><b data-i18n="hero.m2t">Bilgisayar mühendisi</b></span>
+        <span><b><i class="dot"></i><span data-i18n="hero.m3t">Yeni projelere açık</span></b><span data-i18n="hero.m3">İstanbul, uzaktan</span></span>
+      </div>
+    </div>
+    <span class="scroll-cue" data-i18n="hero.scroll">Kaydır</span>
+  </section>
+
+  <div class="marquee" aria-label="Kullandığım teknolojiler" data-i18n-aria="marquee.aria">
+    <div class="track"><span>Python</span><span>Claude API</span><span>MCP</span><span>RAG</span><span>Playwright</span><span>Docker</span><span>Kubernetes</span><span>PostgreSQL</span><span>Three.js</span></div>
+    <div class="track rev" aria-hidden="true"><span>OWASP</span><span>Gitleaks</span><span>Bandit</span><span>pip-audit</span><span>CodeQL</span><span>GitHub Actions</span><span>Dependabot</span><span>Prompt injection</span><span>Threat modeling</span></div>
+  </div>
+
+  <section class="chapter" id="ai" data-scene="1">
+    <div class="panel reveal">
+      <div class="kicker" data-i18n="ai.kicker">Yapay zekâ</div>
+      <h2 data-i18n="ai.h">Bağlamı okuyan ajanlar</h2>
+      <p data-i18n="ai.p">LLM tabanlı ajanlar, RAG hatları ve araç kullanan modeller. Belgeyi okuyup karar hazırlayan, ne bildiğini ve ne bilmediğini söyleyen sistemler.</p>
+      <ul>
+        <li><b data-i18n="ai.l1t">Ajanlar</b><span data-i18n="ai.l1">Araç çağrısı, MCP, çok adımlı plan</span></li>
+        <li><b data-i18n="ai.l2t">Bilgi</b><span data-i18n="ai.l2">RAG, vektör arama, değerlendirme</span></li>
+        <li><b data-i18n="ai.l3t">Model</b><span data-i18n="ai.l3">Claude API, prompt tasarımı, eval</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter right" id="automation" data-scene="2">
+    <div class="panel reveal">
+      <div class="kicker" data-i18n="auto.kicker">Otomasyon</div>
+      <h2 data-i18n="auto.h">Kimsenin yapmak istemediği iş</h2>
+      <p data-i18n="auto.p">Saatler süren manuel süreçleri dakikalara indiren iş akışları. Excel'den PDF'e, e-postadan rapora, veriyi kendi kendine taşıyan hatlar.</p>
+      <ul>
+        <li><b data-i18n="auto.l1t">Akış</b><span data-i18n="auto.l1">Python, zamanlanmış görevler, webhook</span></li>
+        <li><b data-i18n="auto.l2t">Belge</b><span data-i18n="auto.l2">PDF, Excel, teklif ve rapor üretimi</span></li>
+        <li><b data-i18n="auto.l3t">Teslim</b><span data-i18n="auto.l3">CI/CD, GitHub Actions, test</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter" id="security" data-scene="3">
+    <div class="panel reveal">
+      <div class="kicker" data-i18n="sec.kicker">Siber güvenlik</div>
+      <h2 data-i18n="sec.h">Önce saldırgan gibi düşün</h2>
+      <p data-i18n="sec.p">Kurduğum her sistemin saldırı yüzeyini çıkarırım. AI ajanlarında prompt injection, sızan sırlar ve bağımlılık açıkları ilk günden hesaba katılır.</p>
+      <ul>
+        <li><b data-i18n="sec.l1t">Uygulama</b><span data-i18n="sec.l1">OWASP, API güvenliği, kod taraması</span></li>
+        <li><b data-i18n="sec.l2t">AI güvenliği</b><span data-i18n="sec.l2">Prompt injection, izin sınırları</span></li>
+        <li><b data-i18n="sec.l3t">Altyapı</b><span data-i18n="sec.l3">Gitleaks, Dependabot, sertleştirme</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="work" id="work" data-scene="4">
+    <h2 class="reveal" data-i18n="work.h">Seçili projeler</h2>
+    <div class="projects">
+      <a class="proj reveal" href="#">
+        <h3 data-i18n="p1.h">İhale asistanı</h3>
+        <p data-i18n="p1.p">Elektrik ihalelerinin şartname ve keşif belgelerini okuyup özet, soru listesi ve maliyet teklifi hazırlayan AI ajanı.</p>
+        <span class="tag" data-i18n="p1.tag">AI · Otomasyon</span>
+      </a>
+      <a class="proj reveal" href="#">
+        <h3 data-i18n="p2.h">Tedarikçi paketleyici</h3>
+        <p data-i18n="p2.p">Keşif listesini sistem sistem bölüp her tedarikçiye kendi dosyasını hazırlayan, gelen fiyatları geri işleyen akış.</p>
+        <span class="tag" data-i18n="p2.tag">Otomasyon</span>
+      </a>
+      <a class="proj reveal" href="#">
+        <h3 data-i18n="p3.h">Güvenli CI şablonu</h3>
+        <p data-i18n="p3.p">Tüm depolarda ortak kullanılan, SHA ile sabitlenmiş, sır ve bağımlılık taraması yapan GitHub Actions hattı.</p>
+        <span class="tag" data-i18n="p3.tag">Güvenlik · DevOps</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-scene="4">
+    <h2 class="reveal" data-i18n="contact.h">Bir şey inşa edelim.</h2>
+    <p class="contact-lead reveal" data-i18n="contact.lead">Ajan, otomasyon ya da güvenlik incelemesi. Yazın, iki iş günü içinde dönerim.</p>
+    <ul class="channels">
+      <li class="reveal"><a href="mailto:hbaranakgul@gmail.com">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span class="ch-name" data-i18n="contact.email">E-posta</span><span class="ch-val">hbaranakgul@gmail.com</span></a></li>
+      <li class="reveal"><a href="https://www.linkedin.com/in/hbaran-akgul" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>
+        <span class="ch-name">LinkedIn</span><span class="ch-val">in/hbaran-akgul</span></a></li>
+      <li class="reveal"><a href="https://github.com/baranakgull" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        <span class="ch-name">GitHub</span><span class="ch-val">baranakgull</span></a></li>
+    </ul>
+    <footer><span>© 2026 Baran Akgül</span><span class="legal-links"><a href="legal.html#kvkk" data-i18n="footer.kvkk">KVKK aydınlatma metni</a><a href="legal.html#cerez" data-i18n="footer.cookies">Çerez politikası</a></span><span data-i18n="footer.made">Three.js ile elle kodlandı</span></footer>
+  </section>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RGBShiftShader } from 'three/addons/shaders/RGBShiftShader.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07070A);
+scene.fog = new THREE.FogExp2(0x07070A, 0.045);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 9);
+
+const ICE = new THREE.Color(0xF2F2F2), AMBER = new THREE.Color(0xFF8A3D), COBALT = new THREE.Color(0xB3121B), RED = new THREE.Color(0xFF3B3B);
+const core = new THREE.Group();
+scene.add(core);
+
+// --- AI: kristal sinir ağı (ikosahedron düğümleri + kenarlar)
+const ico = new THREE.IcosahedronGeometry(1.6, 2);
+const nodePos = ico.getAttribute('position');
+const uniq = new Map();
+for (let i = 0; i < nodePos.count; i++) {
+  const k = [nodePos.getX(i), nodePos.getY(i), nodePos.getZ(i)].map(v => v.toFixed(3)).join();
+  if (!uniq.has(k)) uniq.set(k, new THREE.Vector3(nodePos.getX(i), nodePos.getY(i), nodePos.getZ(i)));
+}
+const nodes = [...uniq.values()];
+const nodeGeo = new THREE.BufferGeometry().setFromPoints(nodes);
+const nodeMat = new THREE.PointsMaterial({ color: ICE, size: 0.07, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
+const brain = new THREE.Points(nodeGeo, nodeMat);
+const wire = new THREE.LineSegments(new THREE.WireframeGeometry(ico), new THREE.LineBasicMaterial({ color: COBALT, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+const heart = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), new THREE.MeshBasicMaterial({ color: AMBER, wireframe: true, transparent: true, opacity: .9 }));
+core.add(brain, wire, heart);
+
+// sinyal darbeleri: düğümler arasında kayan ışıklar
+const PULSES = 60;
+const pulseGeo = new THREE.BufferGeometry();
+pulseGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(PULSES * 3), 3));
+const pulseMat = new THREE.PointsMaterial({ color: RED, size: 0.11, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
+const pulses = new THREE.Points(pulseGeo, pulseMat);
+core.add(pulses);
+const pulseData = Array.from({ length: PULSES }, () => ({ a: nodes[Math.random() * nodes.length | 0], b: nodes[Math.random() * nodes.length | 0], t: Math.random(), s: .3 + Math.random() * .6 }));
+
+// --- Otomasyon: yörünge halkaları + akan paketler
+const orbits = new THREE.Group();
+const packetSets = [];
+for (let i = 0; i < 4; i++) {
+  const r = 2.4 + i * 0.55;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 6, 200), new THREE.MeshBasicMaterial({ color: ICE, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ring.rotation.set(Math.PI / 2 + (i - 1.5) * 0.32, i * 0.6, 0);
+  const n = 14 + i * 4;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
+  const pk = new THREE.Points(g, new THREE.PointsMaterial({ color: i % 2 ? RED : ICE, size: 0.09, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ring.add(pk);
+  packetSets.push({ ring, pk, r, n, speed: (0.25 + i * 0.07) * (i % 2 ? -1 : 1) });
+  orbits.add(ring);
+}
+core.add(orbits);
+
+// --- Güvenlik: altıgen kalkan küresi (dual geometri hissi)
+const shieldGeo = new THREE.IcosahedronGeometry(3.1, 3);
+const shieldEdges = new THREE.EdgesGeometry(shieldGeo, 1);
+const shieldMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uProgress: { value: 0 }, uTime: { value: 0 }, uColor: { value: COBALT.clone().lerp(RED, .5) }, uHit: { value: AMBER } },
+  vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform float uProgress,uTime; uniform vec3 uColor,uHit; varying vec3 vP;
+    void main(){
+      float h = normalize(vP).y*.5+.5;               // aşağıdan yukarı kapanır
+      float edge = smoothstep(uProgress, uProgress-.08, h);
+      float scan = smoothstep(.02,0.,abs(h-uProgress));
+      float wave = .55+.45*sin(uTime*2.+vP.x*3.+vP.z*2.);
+      vec3 c = mix(uColor*wave, uHit, scan);
+      gl_FragColor = vec4(c, edge*.75 + scan);
+    }`
+});
+const shield = new THREE.LineSegments(shieldEdges, shieldMat);
+core.add(shield);
+
+// --- arka plan yıldız tozu
+const dustN = 1800, dust = new Float32Array(dustN * 3);
+for (let i = 0; i < dustN; i++) { const r = 12 + Math.random() * 30, t = Math.random() * 6.283, p = Math.acos(2 * Math.random() - 1); dust.set([r * Math.sin(p) * Math.cos(t), r * Math.sin(p) * Math.sin(t), r * Math.cos(p)], i * 3); }
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dust, 3));
+const stars = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x8A8A94, size: 0.05, transparent: true, opacity: .6 }));
+scene.add(stars);
+
+// --- post-processing: bloom
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.9, 0.6, 0.1);
+composer.addPass(bloom);
+const rgb = new ShaderPass(RGBShiftShader); // kaydırma hızına göre renk kayması
+composer.addPass(rgb);
+composer.addPass(new OutputPass());
+let lastP = 0, vel = 0;
+
+// --- kaydırmaya bağlı sinematik kamera anahtar kareleri (bölüm başına)
+const isNarrow = () => innerWidth < 760;
+const keys = [
+  { pos: [0, 0, 9],     look: [0, 0, 0], x: 1.8,  orb: 0, shield: 0 },  // hero: nesne sağda
+  { pos: [-1, .6, 5.2], look: [0, 0, 0], x: 2.2,  orb: 0, shield: 0 },  // AI: yakın plan
+  { pos: [2, 2.6, 8],   look: [0, 0, 0], x: -2.4, orb: 1, shield: 0 },  // otomasyon: üstten
+  { pos: [0, -.5, 10],  look: [0, 0, 0], x: 2.4,  orb: .5, shield: 1 }, // güvenlik: kalkan kapanır
+  { pos: [0, 0, 16],    look: [0, 0, 0], x: 0,    orb: .6, shield: 1 }, // işler: geri çekil
+];
+const sections = [...document.querySelectorAll('[data-scene]')];
+let target = 0, current = 0;
+function scrollProgress() {
+  const mid = scrollY + innerHeight / 2;
+  for (let i = 0; i < sections.length - 1; i++) {
+    const a = sections[i], b = sections[i + 1];
+    const ca = a.offsetTop + a.offsetHeight / 2, cb = b.offsetTop + b.offsetHeight / 2;
+    if (mid <= cb) return +a.dataset.scene + Math.max(0, Math.min(1, (mid - ca) / (cb - ca))) * (+b.dataset.scene - +a.dataset.scene);
+  }
+  return +sections.at(-1).dataset.scene;
+}
+addEventListener('scroll', () => { target = scrollProgress(); }, { passive: true });
+target = scrollProgress();
+
+const mouse = new THREE.Vector2();
+addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5));
+
+const ease = t => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+function sample(p) {
+  const i = Math.min(keys.length - 2, Math.floor(p)), t = ease(Math.min(1, p - i)), A = keys[i], B = keys[i + 1];
+  return { pos: A.pos.map((v, k) => lerp(v, B.pos[k], t)), x: lerp(A.x, B.x, t), orb: lerp(A.orb, B.orb, t), shield: lerp(A.shield, B.shield, t) };
+}
+
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05), time = clock.elapsedTime;
+  current += (target - current) * (reduce ? 1 : Math.min(1, dt * 3));
+  const k = sample(current);
+
+  camera.position.set(k.pos[0] + mouse.x * .6, k.pos[1] - mouse.y * .4, k.pos[2]);
+  camera.lookAt(0, 0, 0);
+  core.position.x += ((isNarrow() ? 0 : k.x) - core.position.x) * .08;
+  // mobil: çekirdek küçük ve üstte, metnin üstüne binmesin
+  core.position.y += ((isNarrow() ? 2.2 : 0) - core.position.y) * .08;
+  core.scale.setScalar(isNarrow() ? .6 : 1);
+
+  const spin = reduce ? 0 : 1;
+  core.rotation.y += dt * .12 * spin;
+  heart.rotation.set(time * .5 * spin, time * .7 * spin, 0);
+  heart.scale.setScalar(1 + Math.sin(time * 2.2) * .06 * spin);
+
+  // AI darbeleri
+  const pp = pulseGeo.attributes.position;
+  pulseData.forEach((d, i) => {
+    d.t += dt * d.s * spin;
+    if (d.t > 1) { d.t = 0; d.a = d.b; d.b = nodes[Math.random() * nodes.length | 0]; }
+    tmp.copy(d.a).lerp(d.b, d.t).normalize().multiplyScalar(1.6); // yüzeyde kay
+    pp.setXYZ(i, tmp.x, tmp.y, tmp.z);
+  });
+  pp.needsUpdate = true;
+
+  // otomasyon halkaları
+  packetSets.forEach(s => {
+    s.ring.material.opacity = k.orb * .25;
+    s.pk.material.opacity = k.orb;
+    const a = s.pk.geometry.attributes.position;
+    for (let j = 0; j < s.n; j++) { const ang = j / s.n * 6.283 + time * s.speed * spin; a.setXYZ(j, Math.cos(ang) * s.r, Math.sin(ang) * s.r, 0); }
+    a.needsUpdate = true;
+  });
+  orbits.scale.setScalar(.6 + k.orb * .4);
+
+  // kalkan
+  shieldMat.uniforms.uProgress.value = k.shield * 1.16 - .08; // 0'da tamamen gizli
+  shieldMat.uniforms.uTime.value = time;
+  shield.rotation.y = -core.rotation.y * 1.4;
+
+  wire.material.opacity = .35 - k.shield * .15;
+  stars.rotation.y = time * .01 * spin;
+  bloom.strength = .8 + k.shield * .35;
+
+  vel += (Math.abs(current - lastP) / Math.max(dt, 1e-3) - vel) * .15; lastP = current;
+  const v = reduce ? 0 : Math.min(vel, 2);
+  rgb.uniforms.amount.value = .0008 + v * .004;
+  camera.fov = 42 + v * 6; camera.updateProjectionMatrix();
+
+  composer.render();
+  requestAnimationFrame(frame);
+}
+frame();
+window.stageReady = true; dispatchEvent(new Event('stage-ready'));
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  target = scrollProgress();
+});
+</script>
+<script type="module" async>
+// arayüz: 3D'den bağımsız (async), CDN yavaş/kapalı olsa da çalışır
+import { scramble, scrollPercent, bootProgress } from './js/logic.js';
+import { DICT, pickLang, applyLang } from './js/i18n.js';
+// dil: kayıtlı seçim ya da tarayıcı dili; HTML zaten TR
+let lang = pickLang(localStorage.getItem('lang'), navigator.languages || []);
+if (lang !== 'tr') applyLang(document, lang);
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang; localStorage.setItem('lang', lang); applyLang(document, lang); tick();
+}));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// başlık şifre çözme: rastgele karakterlerden gerçek metne
+function decrypt(el) {
+  if (calm || el.dataset.done) return;
+  const text = el.dataset.done = el.textContent;
+  el.setAttribute('aria-label', text);
+  const start = performance.now(), dur = 900;
+  (function step(now) {
+    const p = Math.min(1, (now - start) / dur);
+    if (el.dataset.done !== text) return; // animasyon sırasında dil değişti
+    el.textContent = scramble(text, p);
+    if (p < 1) requestAnimationFrame(step);
+  })(start);
+}
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('on');
+  const h = e.target.matches('h2') ? e.target : e.target.querySelector('h2');
+  if (h) decrypt(h);
+}), { threshold: .2 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+// bölüm rayı
+const railLinks = [...document.querySelectorAll('.rail a')];
+const rio = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) railLinks.forEach(a => a.classList.toggle('active', a.hash === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -45% 0px' });
+railLinks.forEach(a => rio.observe(document.querySelector(a.hash)));
+// şerit: kesintisiz döngü için içeriği ikiye katla
+document.querySelectorAll('.track').forEach(t => t.innerHTML += t.innerHTML);
+// HUD saat + ilerleme
+const clock = document.getElementById('clock'), pct = document.getElementById('pct'), bar = document.querySelector('.progress');
+const tick = () => clock.textContent = DICT[lang]['hud.city'] + ' ' + new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+tick(); setInterval(tick, 1000);
+const onScroll = () => {
+  const n = scrollPercent(scrollY, document.documentElement.scrollHeight, innerHeight);
+  bar.style.transform = `scaleX(${n / 100})`;
+  pct.textContent = String(n).padStart(3, '0') + '%';
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+// imleç
+const cur = document.querySelector('.cursor');
+let cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
+addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; cur.classList.toggle('big', !!e.target.closest('a,button')); });
+(function follow() { cx += (tx - cx) * .2; cy += (ty - cy) * .2; cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(follow); })();
+// boot sayacı: en az 1.6 sn, 3D hazır olunca (ya da 5 sn sonra) açılır
+const boot = document.querySelector('.boot'), bootNum = document.getElementById('bootNum'), bootBar = document.getElementById('bootBar');
+const t0 = performance.now(), minT = calm ? 0 : 1600;
+let stageReady = !!window.stageReady, opened = false;
+addEventListener('stage-ready', () => stageReady = true, { once: true });
+setTimeout(() => stageReady = true, 5000);
+(function count(now) {
+  const p = bootProgress(now - t0, minT, stageReady);
+  bootNum.textContent = String(Math.round(p * 100)).padStart(3, '0');
+  bootBar.style.transform = `scaleX(${p})`;
+  if (p >= 1 && !opened) {
+    opened = true;
+    boot.classList.add('done');
+    setTimeout(() => document.body.classList.add('ready'), 300);
+  }
+  if (!opened) requestAnimationFrame(count);
+})(t0);
+// mıknatıslı linkler
+document.querySelectorAll('.magnetic').forEach(el => {
+  el.addEventListener('pointermove', e => {
+    if (calm) return;
+    const r = el.getBoundingClientRect();
+    el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .35}px,${(e.clientY - r.top - r.height / 2) * .5}px)`;
+  });
+  el.addEventListener('pointerleave', () => el.style.transform = '');
+});
+</script>
+</body>
+</html>
