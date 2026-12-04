@@ -1,5 +1,8 @@
 # Baran Akgül — portfolyo
 
+[![CI](https://github.com/baranakgull/baranakgull.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/baranakgull/baranakgull.github.io/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/baranakgull/baranakgull.github.io/badge)](https://scorecard.dev/viewer/?uri=github.com/baranakgull/baranakgull.github.io)
+
 AI engineer portfolyosu: yapay zekâ ajanları, iş akışı otomasyonu ve siber güvenlik.
 Kaydırdıkça dönüşen tek bir 3D sahne üzerine kurulu, Türkçe ve İngilizce.
 
