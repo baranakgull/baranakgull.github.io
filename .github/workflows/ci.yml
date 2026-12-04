@@ -16,6 +16,6 @@ concurrency:
 
 jobs:
   ci:
-    uses: baranakgull/.github/.github/workflows/node-ci.yml@4c67084dc2c9bc3d701f5e82d962188665cae191 # main
+    uses: baranakgull/.github/.github/workflows/node-ci.yml@f6295a98e4b05b65ba5f6d1c452582fc1fb81462 # main
     with:
       node-version: "22"
